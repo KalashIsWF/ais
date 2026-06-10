@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>СтройАукцион — Предложения</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f; --surface: #1a1a1a; --surface2: #222; --border: #2e2e2e;
+    --accent: #f5a623; --accent2: #e8421a; --text: #f0ede8; --muted: #888;
+    --customer: #3b82f6; --contractor: #10b981;
+    --pending: #f5a623; --accepted: #10b981; --rejected: #e8421a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Manrope', sans-serif; min-height: 100vh; }
+
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; height: 64px;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: var(--accent); letter-spacing: 2px; text-decoration: none; }
+  .nav-links { display: flex; gap: 8px; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600;
+    padding: 8px 16px; border-radius: 8px; transition: all .2s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--border); }
+  .nav-links a.active { color: var(--accent); }
+
+  .page-header {
+    padding: 48px 40px 32px; border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, #0f0f0f 60%, #0f1a10 100%);
+  }
+  .page-header-label { font-size: 11px; font-weight: 700; letter-spacing: 3px; color: var(--contractor); text-transform: uppercase; margin-bottom: 10px; }
+  .page-header h1 { font-family: 'Bebas Neue', sans-serif; font-size: 56px; line-height: 1; margin-bottom: 10px; }
+  .page-header h1 span { color: var(--contractor); }
+  .page-header p { color: var(--muted); font-size: 14px; }
+
+  /* FILTER TABS */
+  .filter-bar {
+    display: flex; align-items: center; gap: 8px; padding: 20px 40px;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .filter-tab {
+    padding: 8px 20px; border-radius: 8px; border: 1px solid var(--border);
+    cursor: pointer; font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 700;
+    transition: all .2s; color: var(--muted); background: transparent;
+  }
+  .filter-tab:hover { border-color: #444; color: var(--text); }
+  .filter-tab.active.all { border-color: var(--accent); color: var(--accent); background: rgba(245,166,35,.08); }
+  .filter-tab.active.pending { border-color: var(--pending); color: var(--pending); background: rgba(245,166,35,.08); }
+  .filter-tab.active.accepted { border-color: var(--accepted); color: var(--accepted); background: rgba(16,185,129,.08); }
+  .filter-tab.active.rejected { border-color: var(--rejected); color: var(--rejected); background: rgba(232,66,26,.08); }
+  .filter-count { font-size: 11px; font-weight: 800; margin-left: 4px; opacity: .7; }
+
+  /* ROLE BANNER */
+  .role-banner {
+    margin: 24px 40px 0; padding: 16px 24px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .role-info { display: flex; align-items: center; gap: 12px; }
+  .role-icon { font-size: 24px; }
+  .role-text strong { display: block; font-size: 14px; font-weight: 700; color: var(--text); }
+  .role-text span { font-size: 12px; color: var(--muted); }
+  .role-switch-mini { display: flex; gap: 0; background: var(--bg); border-radius: 8px; padding: 3px; border: 1px solid var(--border); }
+  .rsm-btn {
+    padding: 6px 16px; border-radius: 6px; border: none; cursor: pointer;
+    font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 700;
+    transition: all .2s; color: var(--muted); background: transparent;
+  }
+  .rsm-btn.customer.active { background: var(--customer); color: #fff; }
+  .rsm-btn.contractor.active { background: var(--contractor); color: #fff; }
+
+  .content { padding: 24px 40px; }
+
+  /* TABLE */
+  .offers-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+  .offers-table thead th {
+    text-align: left; padding: 0 16px 8px;
+    font-size: 11px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .offer-row {
+    background: var(--surface); cursor: default;
+    transition: all .2s;
+  }
+  .offer-row:hover { background: var(--surface2); }
+  .offer-row td { padding: 16px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .offer-row td:first-child { border-left: 1px solid var(--border); border-radius: 12px 0 0 12px; padding-left: 20px; }
+  .offer-row td:last-child { border-right: 1px solid var(--border); border-radius: 0 12px 12px 0; padding-right: 20px; }
+  .offer-row.accepted td:first-child { border-left: 3px solid var(--accepted); }
+  .offer-row.rejected td:first-child { border-left: 3px solid var(--rejected); }
+  .offer-row.pending td:first-child { border-left: 3px solid var(--pending); }
+
+  .request-title { font-size: 14px; font-weight: 700; color: var(--text); }
+  .request-id { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .price { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--accent); }
+  .contractor-name { font-size: 13px; font-weight: 700; color: var(--contractor); }
+  .contractor-id { font-size: 11px; color: var(--muted); }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+  .badge.pending { background: rgba(245,166,35,.12); color: var(--pending); border: 1px solid rgba(245,166,35,.3); }
+  .badge.pending::before { background: var(--pending); animation: pulse 1.5s infinite; }
+  .badge.accepted { background: rgba(16,185,129,.12); color: var(--accepted); border: 1px solid rgba(16,185,129,.3); }
+  .badge.accepted::before { background: var(--accepted); }
+  .badge.rejected { background: rgba(232,66,26,.1); color: var(--rejected); border: 1px solid rgba(232,66,26,.25); }
+  .badge.rejected::before { background: var(--rejected); }
+
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.4} }
+
+  .btn-accept {
+    padding: 8px 20px; border-radius: 8px; border: none; cursor: pointer;
+    background: var(--accepted); color: #fff; font-family: 'Manrope', sans-serif;
+    font-size: 12px; font-weight: 800; transition: all .2s; white-space: nowrap;
+  }
+  .btn-accept:hover { background: #0da874; transform: translateY(-1px); }
+
+  .no-action { font-size: 12px; color: var(--muted); font-style: italic; }
+
+  .empty { text-align: center; padding: 80px 40px; color: var(--muted); }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+
+  /* TIMELINE */
+  .timeline-section { margin: 32px 40px 0; padding: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+  .timeline-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--muted); letter-spacing: 1px; margin-bottom: 24px; }
+  .timeline { display: flex; align-items: flex-start; gap: 0; }
+  .tl-step { flex: 1; position: relative; }
+  .tl-step::after { content: '→'; position: absolute; right: -12px; top: 18px; font-size: 18px; color: var(--border); z-index: 1; }
+  .tl-step:last-child::after { display: none; }
+  .tl-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 10px; border: 2px solid var(--border); }
+  .tl-icon.customer { background: rgba(59,130,246,.1); border-color: var(--customer); }
+  .tl-icon.contractor { background: rgba(16,185,129,.1); border-color: var(--contractor); }
+  .tl-icon.system { background: rgba(245,166,35,.1); border-color: var(--accent); }
+  .tl-label { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .tl-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  .tl-role { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .tl-role.customer { color: var(--customer); }
+  .tl-role.contractor { color: var(--contractor); }
+  .tl-role.system { color: var(--accent); }
+
+  .toast {
+    position: fixed; bottom: 32px; right: 32px; z-index: 9999;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 24px; font-size: 14px; font-weight: 600;
+    box-shadow: 0 8px 32px rgba(0,0,0,.4); transform: translateY(80px); opacity: 0;
+    transition: all .3s; display: flex; align-items: center; gap: 12px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-color: var(--accepted); color: var(--accepted); }
+  .toast.error { border-color: var(--accent2); color: var(--accent2); }
+  .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-wrap { display: flex; justify-content: center; align-items: center; padding: 60px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">СтройАукцион</a>
+  <div class="nav-links">
+    <a href="index.html">Заявки</a>
+    <a href="offers.html" class="active">Предложения</a>
+    <a href="users.html">Пользователи</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-header-label">Аукционные предложения</div>
+  <h1>ПРЕДЛОЖЕНИЯ<br><span>ИСПОЛНИТЕЛЕЙ</span></h1>
+  <p>Исполнители подают ценовые предложения — заказчик выбирает лучшее</p>
+</div>
+
+<!-- FLOW TIMELINE -->
+<div class="timeline-section">
+  <div class="timeline-title">КАК РАБОТАЕТ АУКЦИОН</div>
+  <div class="timeline">
+    <div class="tl-step">
+      <div class="tl-icon customer">👤</div>
+      <div class="tl-role customer">Заказчик</div>
+      <div class="tl-label">Создаёт заявку</div>
+      <div class="tl-desc">Указывает описание и бюджет. Заявка получает статус OPEN</div>
+    </div>
+    <div class="tl-step">
+      <div class="tl-icon contractor">🔨</div>
+      <div class="tl-role contractor">Исполнитель</div>
+      <div class="tl-label">Подаёт предложение</div>
+      <div class="tl-desc">Предлагает свою цену. Статус предложения — PENDING</div>
+    </div>
+    <div class="tl-step">
+      <div class="tl-icon customer">👤</div>
+      <div class="tl-role customer">Заказчик</div>
+      <div class="tl-label">Выбирает победителя</div>
+      <div class="tl-desc">Нажимает «Принять». Выбранное предложение — ACCEPTED</div>
+    </div>
+    <div class="tl-step">
+      <div class="tl-icon system">⚡</div>
+      <div class="tl-role system">Система</div>
+      <div class="tl-label">Закрывает аукцион</div>
+      <div class="tl-desc">Остальные предложения → REJECTED. Заявка → IN_PROGRESS</div>
+    </div>
+  </div>
+</div>
+
+<div style="padding: 24px 40px 0; display:flex; align-items:center; justify-content:space-between;">
+  <div class="filter-bar" style="padding:0; background:transparent; border:none; flex:1;">
+    <button class="filter-tab active all" onclick="filterOffers('all', this)">Все <span class="filter-count" id="countAll">0</span></button>
+    <button class="filter-tab" onclick="filterOffers('PENDING', this)">⏳ Ожидают <span class="filter-count" id="countPending">0</span></button>
+    <button class="filter-tab" onclick="filterOffers('ACCEPTED', this)">✓ Принятые <span class="filter-count" id="countAccepted">0</span></button>
+    <button class="filter-tab" onclick="filterOffers('REJECTED', this)">✕ Отклонённые <span class="filter-count" id="countRejected">0</span></button>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span style="font-size:12px;font-weight:700;color:var(--muted);">Просматриваю как:</span>
+    <div class="role-switch-mini">
+      <button class="rsm-btn customer active" onclick="setRole('customer')">👤 Заказчик</button>
+      <button class="rsm-btn contractor" onclick="setRole('contractor')">🔨 Исполнитель</button>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+  <div id="tableWrap">
+    <div class="loading-wrap"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <span id="toastIcon"></span>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+const API = 'http://localhost:8000';
+let allOffers = [];
+let allRequests = [];
+let currentFilter = 'all';
+let currentRole = 'customer';
+
+async function init() {
+  try {
+    const [offRes, reqRes] = await Promise.all([
+      fetch(`${API}/offers`),
+      fetch(`${API}/requests`)
+    ]);
+    allOffers = await offRes.json();
+    allRequests = await reqRes.json();
+    updateCounts();
+    renderTable(allOffers);
+  } catch(e) {
+    document.getElementById('tableWrap').innerHTML = `
+      <div class="empty"><div class="empty-icon">⚡</div><h3>Backend не запущен</h3><p>Запустите Spring на порту 8080</p></div>`;
+  }
+}
+
+function updateCounts() {
+  document.getElementById('countAll').textContent = allOffers.length;
+  document.getElementById('countPending').textContent = allOffers.filter(o => o.status === 'PENDING').length;
+  document.getElementById('countAccepted').textContent = allOffers.filter(o => o.status === 'ACCEPTED').length;
+  document.getElementById('countRejected').textContent = allOffers.filter(o => o.status === 'REJECTED').length;
+}
+
+function filterOffers(status, btn) {
+  currentFilter = status;
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active','all','pending','accepted','rejected'));
+  const cls = status === 'all' ? 'all' : status.toLowerCase();
+  btn.classList.add('active', cls);
+  const filtered = status === 'all' ? allOffers : allOffers.filter(o => o.status === status);
+  renderTable(filtered);
+}
+
+function setRole(role) {
+  currentRole = role;
+  document.querySelectorAll('.rsm-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.rsm-btn.${role}`).classList.add('active');
+  const filtered = currentFilter === 'all' ? allOffers : allOffers.filter(o => o.status === currentFilter);
+  renderTable(filtered);
+}
+
+function renderTable(offers) {
+  const wrap = document.getElementById('tableWrap');
+  if (!offers.length) {
+    wrap.innerHTML = `<div class="empty"><div class="empty-icon">📭</div><h3>Предложений нет</h3><p>Исполнители пока не подали предложений</p></div>`;
+    return;
+  }
+
+  const rows = offers.map(o => {
+    const statusClass = o.status.toLowerCase();
+    const statusLabel = o.status === 'PENDING' ? 'Ожидает' : o.status === 'ACCEPTED' ? 'Принято' : 'Отклонено';
+    const reqTitle = o.request?.title || `Заявка #${o.request?.id || '?'}`;
+    const canAccept = currentRole === 'customer' && o.status === 'PENDING';
+    return `
+    <tr class="offer-row ${statusClass}">
+      <td>
+        <div class="request-title">${reqTitle}</div>
+        <div class="request-id">Заявка #${o.request?.id || '?'}</div>
+      </td>
+      <td>
+        <div class="contractor-name">${o.contractor?.name || 'ID ' + o.contractor?.id}</div>
+        <div class="contractor-id">Исполнитель</div>
+      </td>
+      <td><div class="price">${o.price?.toLocaleString('ru')} сом</div></td>
+      <td><span class="badge ${statusClass}">${statusLabel}</span></td>
+      <td>
+        ${canAccept
+          ? `<button class="btn-accept" onclick="acceptOffer(${o.id})">✓ Принять</button>`
+          : `<span class="no-action">${o.status === 'ACCEPTED' ? '🏆 Победитель' : o.status === 'REJECTED' ? 'Отклонено' : 'Ждёт решения'}</span>`
+        }
+      </td>
+    </tr>`;
+  }).join('');
+
+  wrap.innerHTML = `
+    <table class="offers-table">
+      <thead>
+        <tr>
+          <th>Заявка</th>
+          <th>Исполнитель</th>
+          <th>Предложенная цена</th>
+          <th>Статус</th>
+          <th>${currentRole === 'customer' ? 'Действие' : 'Статус ответа'}</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+async function acceptOffer(id) {
+  if (!confirm('Принять это предложение? Остальные предложения будут отклонены, заявка перейдёт в статус IN_PROGRESS.')) return;
+  try {
+    const res = await fetch(`${API}/offers/${id}/accept`, { method: 'PUT' });
+    if (res.ok) {
+      showToast('Предложение принято! Заявка переведена в работу.', 'success');
+      await init();
+    } else {
+      showToast('Ошибка при принятии предложения', 'error');
+    }
+  } catch(e) {
+    showToast('Нет соединения с сервером', 'error');
+  }
+}
+
+function showToast(msg, type) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastIcon').textContent = type === 'success' ? '✓' : '✕';
+  toast.className = `toast ${type} show`;
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+init();
+</script>
+</body>
+</html>

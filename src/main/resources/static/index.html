@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>СтройАукцион — Главная</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #222;
+    --border: #2e2e2e;
+    --accent: #f5a623;
+    --accent2: #e8421a;
+    --text: #f0ede8;
+    --muted: #888;
+    --customer: #3b82f6;
+    --contractor: #10b981;
+    --open: #f5a623;
+    --progress: #3b82f6;
+    --closed: #555;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Manrope', sans-serif; min-height: 100vh; }
+
+  /* NAV */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; height: 64px;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: var(--accent); letter-spacing: 2px; text-decoration: none; }
+  .nav-links { display: flex; gap: 8px; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600;
+    padding: 8px 16px; border-radius: 8px; transition: all .2s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--border); }
+  .nav-links a.active { color: var(--accent); }
+
+  /* HERO */
+  .hero {
+    padding: 60px 40px 40px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, #0f0f0f 60%, #1a1208 100%);
+  }
+  .hero-label { font-size: 11px; font-weight: 700; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; margin-bottom: 12px; }
+  .hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: 64px; line-height: 1; color: var(--text); margin-bottom: 12px; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: var(--muted); font-size: 15px; max-width: 500px; line-height: 1.6; }
+
+  /* ROLE SWITCHER */
+  .role-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 40px; background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .role-switch { display: flex; gap: 0; background: var(--bg); border-radius: 10px; padding: 4px; border: 1px solid var(--border); }
+  .role-btn {
+    padding: 8px 24px; border-radius: 8px; border: none; cursor: pointer;
+    font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 700;
+    transition: all .2s; color: var(--muted); background: transparent;
+  }
+  .role-btn.customer.active { background: var(--customer); color: #fff; }
+  .role-btn.contractor.active { background: var(--contractor); color: #fff; }
+  .role-indicator {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; font-weight: 600; color: var(--muted);
+  }
+  .role-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .role-dot.customer { background: var(--customer); }
+  .role-dot.contractor { background: var(--contractor); }
+  .btn-create {
+    padding: 10px 24px; border-radius: 10px; border: none; cursor: pointer;
+    background: var(--accent); color: #000; font-family: 'Manrope', sans-serif;
+    font-size: 13px; font-weight: 800; transition: all .2s; letter-spacing: .5px;
+  }
+  .btn-create:hover { background: #f0b84a; transform: translateY(-1px); }
+  .btn-create:disabled { opacity: .3; cursor: not-allowed; transform: none; }
+
+  /* STATS */
+  .stats { display: flex; gap: 1px; background: var(--border); border-bottom: 1px solid var(--border); }
+  .stat { flex: 1; padding: 20px 40px; background: var(--surface); }
+  .stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: var(--accent); }
+  .stat-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* CONTENT */
+  .content { padding: 32px 40px; }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1px;
+    color: var(--muted); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* CARDS */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 24px; cursor: pointer;
+    transition: all .2s; position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--open); transition: all .2s;
+  }
+  .card.in-progress::before { background: var(--progress); }
+  .card.closed::before { background: var(--closed); }
+  .card:hover { border-color: #444; transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,.4); }
+
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .card-title { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.3; flex: 1; margin-right: 12px; }
+  .badge {
+    padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px; white-space: nowrap;
+  }
+  .badge.open { background: rgba(245,166,35,.15); color: var(--open); border: 1px solid rgba(245,166,35,.3); }
+  .badge.in-progress { background: rgba(59,130,246,.15); color: var(--progress); border: 1px solid rgba(59,130,246,.3); }
+  .badge.closed { background: rgba(85,85,85,.2); color: #888; border: 1px solid #444; }
+
+  .card-desc { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+  .card-footer { display: flex; justify-content: space-between; align-items: center; }
+  .card-budget { font-family: 'Bebas Neue', sans-serif; font-size: 24px; color: var(--accent); }
+  .card-budget span { font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 600; color: var(--muted); display: block; }
+  .card-customer { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .card-customer strong { color: var(--customer); }
+
+  .card-actions { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); display: none; }
+  .card-actions.show { display: block; }
+  .btn-offer {
+    width: 100%; padding: 12px; border-radius: 10px; border: none; cursor: pointer;
+    background: var(--contractor); color: #fff; font-family: 'Manrope', sans-serif;
+    font-size: 13px; font-weight: 800; transition: all .2s;
+  }
+  .btn-offer:hover { background: #0da874; }
+  .btn-offer:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.8); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; z-index: 1000;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 40px; width: 480px; max-width: 95vw;
+    animation: slideUp .25s ease;
+  }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .modal h2 { font-family: 'Bebas Neue', sans-serif; font-size: 28px; margin-bottom: 8px; color: var(--text); }
+  .modal p { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+  .form-group { margin-bottom: 20px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .form-group input, .form-group textarea, .form-group select {
+    width: 100%; padding: 12px 16px; border-radius: 10px;
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    font-family: 'Manrope', sans-serif; font-size: 14px; transition: border .2s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--accent); }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .form-group select option { background: var(--surface); }
+  .modal-actions { display: flex; gap: 12px; margin-top: 8px; }
+  .btn-submit {
+    flex: 1; padding: 14px; border-radius: 10px; border: none; cursor: pointer;
+    background: var(--accent); color: #000; font-family: 'Manrope', sans-serif;
+    font-size: 14px; font-weight: 800; transition: all .2s;
+  }
+  .btn-submit:hover { background: #f0b84a; }
+  .btn-cancel {
+    padding: 14px 24px; border-radius: 10px; border: 1px solid var(--border); cursor: pointer;
+    background: transparent; color: var(--muted); font-family: 'Manrope', sans-serif;
+    font-size: 14px; font-weight: 600; transition: all .2s;
+  }
+  .btn-cancel:hover { border-color: #555; color: var(--text); }
+
+  /* OFFER MODAL */
+  .offer-modal-info { background: var(--bg); border-radius: 12px; padding: 16px; margin-bottom: 24px; border: 1px solid var(--border); }
+  .offer-modal-info .label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .offer-modal-info .val { font-size: 15px; font-weight: 700; color: var(--text); }
+  .offer-modal-info .budget { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--accent); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 32px; right: 32px; z-index: 9999;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 24px; font-size: 14px; font-weight: 600;
+    box-shadow: 0 8px 32px rgba(0,0,0,.4); transform: translateY(80px); opacity: 0;
+    transition: all .3s; display: flex; align-items: center; gap: 12px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-color: var(--contractor); color: var(--contractor); }
+  .toast.error { border-color: var(--accent2); color: var(--accent2); }
+  .toast-icon { font-size: 18px; }
+
+  /* EMPTY */
+  .empty { text-align: center; padding: 80px 40px; color: var(--muted); }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+  .empty p { font-size: 14px; }
+
+  /* LOADING */
+  .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-wrap { display: flex; justify-content: center; align-items: center; padding: 60px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">СтройАукцион</a>
+  <div class="nav-links">
+    <a href="index.html" class="active">Заявки</a>
+    <a href="offers.html">Предложения</a>
+    <a href="users.html">Пользователи</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-label">Строительная платформа</div>
+  <h1>БИРЖА<br><span>ЗАЯВОК</span></h1>
+  <p>Заказчики размещают строительные заявки — исполнители предлагают свою цену. Лучшее предложение побеждает.</p>
+</div>
+
+<div class="role-bar">
+  <div style="display:flex;align-items:center;gap:20px;">
+    <div>
+      <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Вы смотрите как:</div>
+      <div class="role-switch">
+        <button class="role-btn customer active" onclick="setRole('customer')">👤 Заказчик</button>
+        <button class="role-btn contractor" onclick="setRole('contractor')">🔨 Исполнитель</button>
+      </div>
+    </div>
+    <div class="role-indicator" id="roleDesc">
+      <div class="role-dot customer"></div>
+      <span>Вы можете создавать заявки и принимать предложения</span>
+    </div>
+  </div>
+  <button class="btn-create" id="createBtn" onclick="openCreateModal()">+ Новая заявка</button>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-val" id="statTotal">—</div><div class="stat-label">Всего заявок</div></div>
+  <div class="stat"><div class="stat-val" id="statOpen">—</div><div class="stat-label">Открытых</div></div>
+  <div class="stat"><div class="stat-val" id="statProgress">—</div><div class="stat-label">В работе</div></div>
+  <div class="stat"><div class="stat-val" id="statClosed">—</div><div class="stat-label">Завершённых</div></div>
+</div>
+
+<div class="content">
+  <div class="section-title">Активные заявки</div>
+  <div class="cards" id="cards">
+    <div class="loading-wrap"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<!-- CREATE MODAL -->
+<div class="modal-overlay" id="createModal">
+  <div class="modal">
+    <h2>Новая заявка</h2>
+    <p>Заполните данные — исполнители увидят вашу заявку и предложат цену</p>
+    <div class="form-group">
+      <label>Название заявки</label>
+      <input type="text" id="newTitle" placeholder="Например: Ремонт кровли, 200 м²">
+    </div>
+    <div class="form-group">
+      <label>Описание работ</label>
+      <textarea id="newDesc" placeholder="Опишите объём и требования к работам..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Бюджет (сом)</label>
+      <input type="number" id="newBudget" placeholder="150000">
+    </div>
+    <div class="form-group">
+      <label>Заказчик (ID пользователя)</label>
+      <select id="newCustomer"></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeCreateModal()">Отмена</button>
+      <button class="btn-submit" onclick="createRequest()">Разместить заявку →</button>
+    </div>
+  </div>
+</div>
+
+<!-- OFFER MODAL -->
+<div class="modal-overlay" id="offerModal">
+  <div class="modal">
+    <h2>Подать предложение</h2>
+    <p>Укажите вашу цену — заказчик выберет лучшее предложение</p>
+    <div class="offer-modal-info">
+      <div class="label">Заявка</div>
+      <div class="val" id="offerModalTitle">—</div>
+      <div style="margin-top:8px;">
+        <div class="label">Бюджет заказчика</div>
+        <div class="budget" id="offerModalBudget">—</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Ваша цена (сом)</label>
+      <input type="number" id="offerPrice" placeholder="Предложите цену ниже бюджета">
+    </div>
+    <div class="form-group">
+      <label>Исполнитель (ID пользователя)</label>
+      <select id="offerContractor"></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeOfferModal()">Отмена</button>
+      <button class="btn-submit" style="background:var(--contractor);" onclick="submitOffer()">Подать предложение →</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon"></span>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+const API = 'http://localhost:8000';
+let currentRole = 'customer';
+let allRequests = [];
+let allUsers = [];
+let selectedRequestId = null;
+
+async function init() {
+  await loadUsers();
+  await loadRequests();
+}
+
+async function loadRequests() {
+  try {
+    const res = await fetch(`${API}/requests`);
+    allRequests = await res.json();
+    renderCards(allRequests);
+    updateStats(allRequests);
+  } catch (e) {
+    document.getElementById('cards').innerHTML = `
+      <div class="empty" style="grid-column:1/-1;">
+        <div class="empty-icon">⚡</div>
+        <h3>Backend не запущен</h3>
+        <p>Запустите Spring приложение на порту 8080</p>
+      </div>`;
+  }
+}
+
+async function loadUsers() {
+  try {
+    const res = await fetch(`${API}/users?size=100`);
+    const data = await res.json();
+    allUsers = data.content || [];
+    populateUserSelects();
+  } catch(e) {}
+}
+
+function populateUserSelects() {
+  const customers = allUsers.filter(u => u.role === 'CUSTOMER');
+  const contractors = allUsers.filter(u => u.role === 'CONTRACTOR');
+
+  const custSel = document.getElementById('newCustomer');
+  custSel.innerHTML = customers.map(u => `<option value="${u.id}">${u.name} (ID: ${u.id})</option>`).join('');
+
+  const contSel = document.getElementById('offerContractor');
+  contSel.innerHTML = contractors.map(u => `<option value="${u.id}">${u.name} (ID: ${u.id})</option>`).join('');
+}
+
+function updateStats(data) {
+  document.getElementById('statTotal').textContent = data.length;
+  document.getElementById('statOpen').textContent = data.filter(r => r.status === 'OPEN').length;
+  document.getElementById('statProgress').textContent = data.filter(r => r.status === 'IN_PROGRESS').length;
+  document.getElementById('statClosed').textContent = data.filter(r => r.status === 'CLOSED').length;
+}
+
+function renderCards(requests) {
+  const container = document.getElementById('cards');
+  if (!requests.length) {
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1;"><div class="empty-icon">📋</div><h3>Заявок пока нет</h3><p>Станьте первым — разместите заявку</p></div>`;
+    return;
+  }
+  container.innerHTML = requests.map(r => {
+    const statusClass = r.status === 'OPEN' ? 'open' : r.status === 'IN_PROGRESS' ? 'in-progress' : 'closed';
+    const statusLabel = r.status === 'OPEN' ? 'Открыта' : r.status === 'IN_PROGRESS' ? 'В работе' : 'Закрыта';
+    const canOffer = currentRole === 'contractor' && r.status === 'OPEN';
+    return `
+    <div class="card ${statusClass}" onclick="handleCardClick(${r.id})">
+      <div class="card-header">
+        <div class="card-title">${r.title || 'Без названия'}</div>
+        <span class="badge ${statusClass}">${statusLabel}</span>
+      </div>
+      <div class="card-desc">${r.description || 'Описание отсутствует'}</div>
+      <div class="card-footer">
+        <div class="card-budget">
+          ${r.budget ? r.budget.toLocaleString('ru') + ' сом' : '—'}
+          <span>Бюджет заказчика</span>
+        </div>
+        <div class="card-customer">
+          Заказчик: <strong>${r.customer?.name || 'ID ' + r.customer?.id || '—'}</strong>
+        </div>
+      </div>
+      <div class="card-actions ${canOffer ? 'show' : ''}" id="actions-${r.id}">
+        <button class="btn-offer" onclick="openOfferModal(event, ${r.id}, '${r.title || ''}', ${r.budget || 0})" ${r.status !== 'OPEN' ? 'disabled' : ''}>
+          🔨 Подать предложение
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function handleCardClick(id) {
+  // for future detail view
+}
+
+function setRole(role) {
+  currentRole = role;
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.role-btn.${role}`).classList.add('active');
+
+  const desc = document.getElementById('roleDesc');
+  const dot = desc.querySelector('.role-dot');
+  dot.className = `role-dot ${role}`;
+
+  if (role === 'customer') {
+    desc.querySelector('span').textContent = 'Вы можете создавать заявки и принимать предложения';
+    document.getElementById('createBtn').disabled = false;
+  } else {
+    desc.querySelector('span').textContent = 'Вы можете подавать ценовые предложения на открытые заявки';
+    document.getElementById('createBtn').disabled = true;
+  }
+  renderCards(allRequests);
+}
+
+function openCreateModal() {
+  document.getElementById('createModal').classList.add('show');
+}
+function closeCreateModal() {
+  document.getElementById('createModal').classList.remove('show');
+}
+
+function openOfferModal(e, id, title, budget) {
+  e.stopPropagation();
+  selectedRequestId = id;
+  document.getElementById('offerModalTitle').textContent = title || 'Без названия';
+  document.getElementById('offerModalBudget').textContent = budget ? budget.toLocaleString('ru') + ' сом' : '—';
+  document.getElementById('offerModal').classList.add('show');
+}
+function closeOfferModal() {
+  document.getElementById('offerModal').classList.remove('show');
+  selectedRequestId = null;
+}
+
+async function createRequest() {
+  const title = document.getElementById('newTitle').value.trim();
+  const description = document.getElementById('newDesc').value.trim();
+  const budget = parseFloat(document.getElementById('newBudget').value);
+  const customerId = parseInt(document.getElementById('newCustomer').value);
+
+  if (!title || !description || !budget || !customerId) {
+    showToast('Заполните все поля', 'error'); return;
+  }
+
+  try {
+    const res = await fetch(`${API}/requests`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, description, budget, customer: { id: customerId } })
+    });
+    if (res.ok) {
+      closeCreateModal();
+      showToast('Заявка успешно размещена!', 'success');
+      await loadRequests();
+    } else {
+      showToast('Ошибка при создании заявки', 'error');
+    }
+  } catch(e) {
+    showToast('Нет соединения с сервером', 'error');
+  }
+}
+
+async function submitOffer() {
+  const price = parseFloat(document.getElementById('offerPrice').value);
+  const contractorId = parseInt(document.getElementById('offerContractor').value);
+
+  if (!price || !contractorId || !selectedRequestId) {
+    showToast('Укажите цену и выберите исполнителя', 'error'); return;
+  }
+
+  try {
+    const res = await fetch(`${API}/offers`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ price, contractor: { id: contractorId }, request: { id: selectedRequestId } })
+    });
+    if (res.ok) {
+      closeOfferModal();
+      showToast('Предложение подано! Ждите ответа заказчика.', 'success');
+    } else {
+      showToast('Ошибка при подаче предложения', 'error');
+    }
+  } catch(e) {
+    showToast('Нет соединения с сервером', 'error');
+  }
+}
+
+function showToast(msg, type) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastIcon').textContent = type === 'success' ? '✓' : '✕';
+  toast.className = `toast ${type} show`;
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// Close modals on overlay click
+document.getElementById('createModal').addEventListener('click', e => { if(e.target.id==='createModal') closeCreateModal(); });
+document.getElementById('offerModal').addEventListener('click', e => { if(e.target.id==='offerModal') closeOfferModal(); });
+
+init();
+</script>
+</body>
+</html>
